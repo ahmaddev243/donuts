@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sugar Pop | The Ultimate Donut Box</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root {
+    --pink: #FF69B4;
+    --soft-pink: #FFF0F6;
+    --blue: #4CC9F0;
+    --yellow: #FEE440;
+    --mint: #00F5D4;
+    --purple: #7209B7;
+    --text: #2B2D42;
+    --white: #FFFFFF;
+    --shadow: 0 15px 35px rgba(255, 105, 180, 0.2);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Outfit', sans-serif; background: var(--soft-pink); color: var(--text); overflow-x: hidden; }
+
+/* --- NAV --- */
+nav {
+    padding: 1.5rem 8%;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px);
+    position: sticky; top: 0; z-index: 1000;
+    border-bottom: 2px solid rgba(255,105,180,0.1);
+}
+.logo { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 2.2rem; background: linear-gradient(to right, var(--pink), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.cart-pill { background: var(--text); color: white; padding: 0.7rem 1.5rem; border-radius: 100px; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.cart-pill:hover { transform: scale(1.05); }
+.badge { background: var(--pink); padding: 2px 10px; border-radius: 50px; font-size: 0.8rem; }
+
+/* --- HERO --- */
+.hero { padding: 80px 8%; text-align: center; }
+.hero h1 { font-family: 'Fredoka', sans-serif; font-size: clamp(3rem, 10vw, 5rem); color: var(--text); line-height: 1; margin-bottom: 20px; }
+.hero span { color: var(--pink); position: relative; }
+.hero span::after { content: ''; position: absolute; bottom: 5px; left: 0; width: 100%; height: 8px; background: var(--yellow); z-index: -1; border-radius: 5px; }
+
+/* --- GRID --- */
+.container { padding: 0 8% 100px; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+.donut-card { background: var(--white); border-radius: 40px; padding: 20px; box-shadow: var(--shadow); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; border: 1px solid rgba(255,255,255,1); }
+.donut-card:hover { transform: translateY(-15px) rotate(1deg); }
+.img-container { width: 100%; height: 220px; border-radius: 30px; overflow: hidden; margin-bottom: 20px; }
+.donut-card img { width: 100%; height: 100%; object-fit: cover; }
+.donut-card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+.price-chip { background: var(--soft-pink); color: var(--pink); padding: 5px 15px; border-radius: 50px; font-weight: 900; display: inline-block; margin-bottom: 20px; }
+.add-btn { width: 100%; padding: 1.2rem; border-radius: 25px; border: none; background: var(--text); color: white; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+.add-btn:active { transform: scale(0.95); }
+.add-btn:hover { background: var(--pink); }
+
+/* --- SIDEBAR --- */
+.sidebar { position: fixed; right: -450px; top: 0; width: 400px; height: 100vh; background: var(--white); z-index: 2000; padding: 40px; box-shadow: -10px 0 50px rgba(0,0,0,0.1); transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1); display: flex; flex-direction: column; }
+.sidebar.active { right: 0; }
+.cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.cart-items-container { flex-grow: 1; overflow-y: auto; }
+.cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f0f0f0; }
+.remove-btn { background:none; border:none; color:red; font-weight:700; cursor:pointer; font-size:1.2rem; margin-left:10px; }
+.checkout-btn { background: #25D366; color: white; padding: 1.2rem; border-radius: 20px; border: none; font-weight: 900; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; box-shadow: 0 10px 20px rgba(37, 211, 102, 0.2); }
+.overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.2); backdrop-filter: blur(4px); display: none; z-index: 1500; }
+
+/* --- QUANTITY BUTTONS --- */
+.cart-item-row button.qty-btn {
+    width: 30px; height: 30px; border: none; border-radius: 50%;
+    background: linear-gradient(135deg, #FF69B4, #7209B7); color: white;
+    font-weight: 700; font-size: 1.2rem; cursor: pointer; transition: 0.3s;
+}
+.cart-item-row button.qty-btn:hover {
+    transform: scale(1.2); box-shadow: 0 5px 15px rgba(255,105,180,0.4);
+}
+.cart-item-row span.qty-display {
+    min-width: 25px; text-align: center; font-weight: 700; font-size: 1rem;
+}
+
+/* --- MOBILE --- */
+@media (max-width: 500px) { .sidebar { width: 100%; right: -100%; } }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+<nav>
+    <div class="logo">Sugar Pop.</div>
+    <div class="cart-pill" onclick="toggleCart()">
+        BOX <span class="badge" id="count-badge">0</span>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Bake the World<br>a <span>Sweeter</span> Place.</h1>
+    <p>Premium artisanal donuts delivered to your door.</p>
+</section>
+
+<div class="container">
+    <div class="menu-grid">
+        <div class="donut-card">
+            <div class="img-container" id="pink-donut"><img src="https://sallysbakingaddiction.com/wp-content/uploads/2016/02/party-donuts-sallys-baking-addiction.jpg" alt="Pink"></div>
+            <span class="price-chip">$3.00</span>
+            <h3>Pink Party</h3>
+            <button class="add-btn" onclick="addToCart('Pink Party', 3.00, this)">Add to Box</button>
+        </div>
+        <div class="donut-card">
+            <div class="img-container"><img src="https://prettysimplesweet.com/wp-content/uploads/2019/07/Chocolate-Donuts.jpg" alt="Choco"></div>
+            <span class="price-chip">$3.50</span>
+            <h3>Choco-Lot</h3>
+            <button class="add-btn" onclick="addToCart('Choco-Lot', 3.50, this)">Add to Box</button>
+        </div>
+        <div class="donut-card">
+            <div class="img-container"><img src="https://thecozyplum.com/wp-content/uploads/2020/04/1x1-custard-donuts-1.jpg" alt="Custard"></div>
+            <span class="price-chip">$3.25</span>
+            <h3>Custard</h3>
+            <button class="add-btn" onclick="addToCart('Custard', 3.25, this)">Add to Box</button>
+        </div>
+        <div class="donut-card">
+            <div class="img-container"><img src="https://thefirstyearblog.com/wp-content/uploads/2025/01/Donut-Glaze-3.jpg" alt="Glazed"></div>
+            <span class="price-chip">$4.00</span>
+            <h3>Glazed</h3>
+            <button class="add-btn" onclick="addToCart('Glazed', 4.00, this)">Add to Box</button>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <div class="cart-header">
+        <h2>Your Selection</h2>
+        <button onclick="toggleCart()" style="background:none; border:none; font-size: 2rem; cursor:pointer;">&times;</button>
+    </div>
+    
+    <div class="cart-items-container" id="cart-items"></div>
+
+    <div style="margin-bottom: 30px; padding-top: 20px; border-top: 2px dashed #eee;">
+        <div style="display:flex; justify-content:space-between; font-weight:900; font-size: 1.5rem;">
+            <span>Total</span>
+            <span id="total-price">$0.00</span>
+        </div>
+    </div>
+
+    <button class="checkout-btn" onclick="checkout()">Send Order via WhatsApp</button>
+</div>
+
+<footer style="text-align:center; padding:20px 0; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); font-weight:700; color: var(--text); border-top:1px solid rgba(255,105,180,0.2);">
+    © 2025 Sugar Pop
+</footer>
+
+<script>
+let cart = {};
+
+function toggleCart() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    sidebar.classList.toggle('active');
+    overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none';
+}
+
+function addToCart(name, price, element) {
+    if(cart[name]) { cart[name].qty += 1; } 
+    else { cart[name] = { price: price, qty: 1 }; }
+
+    const rect = element.getBoundingClientRect();
+    confetti({ particleCount: 30, spread: 60, origin: { x: (rect.left + rect.width/2)/window.innerWidth, y: (rect.top + rect.height/2)/window.innerHeight }, colors: ['#FF69B4','#FEE440','#4CC9F0'] });
+
+    updateUI();
+}
+
+function changeQty(name, delta) {
+    if(!cart[name]) return;
+    cart[name].qty += delta;
+    if(cart[name].qty <= 0) delete cart[name];
+    updateUI();
+}
+
+function removeFromCart(name) { delete cart[name]; updateUI(); }
+
+function updateUI() {
+    const list = document.getElementById('cart-items');
+    const totalDisplay = document.getElementById('total-price');
+    const badge = document.getElementById('count-badge');
+    list.innerHTML = '';
+    let total = 0, count = 0;
+
+    for(const [name, data] of Object.entries(cart)) {
+        total += data.price * data.qty;
+        count += data.qty;
+
+        const div = document.createElement('div');
+        div.className = 'cart-item-row';
+        div.innerHTML = `
+            <div>
+                <div style="font-weight:700">${name}</div>
+                <div style="font-size:0.8rem; color:#888;">$${data.price.toFixed(2)}</div>
+                <div style="margin-top:5px; display:flex; align-items:center; gap:8px;">
+                    <button class="qty-btn" onclick="changeQty('${name}', -1)">−</button>
+                    <span class="qty-display">${data.qty}</span>
+                    <button class="qty-btn" onclick="changeQty('${name}', 1)">+</button>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+                <div style="font-weight:700">$${(data.price*data.qty).toFixed(2)}</div>
+                <button class="remove-btn" onclick="removeFromCart('${name}')">&times;</button>
+            </div>
+        `;
+        list.appendChild(div);
+    }
+
+    if(count===0) list.innerHTML = "<p>Your box is empty!</p>";
+    totalDisplay.innerText = `$${total.toFixed(2)}`;
+    badge.innerText = count;
+}
+
+function checkout() {
+    if(Object.keys(cart).length === 0){ alert("The box is empty!"); return; }
+    let message = "🍩 *SUGAR POP ORDER* 🍩\n--------------------------\n";
+    let total=0;
+    for(const [name,data] of Object.entries(cart)){
+        message += `• *${name}* (x${data.qty}) - $${(data.price*data.qty).toFixed(2)}\n`;
+        total += data.price*data.qty;
+    }
+    message += "--------------------------\n";
+    message += `*Total to Pay: $${total.toFixed(2)}*\n\nPlease prepare my order! ✨`;
+    window.open(`https://wa.me/96171563488?text=${encodeURIComponent(message)}`, '_blank');
+}
+</script>
+</body>
+</html>
